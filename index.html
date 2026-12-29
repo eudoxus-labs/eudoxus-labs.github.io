@@ -36,10 +36,11 @@ article>h1{font-size:clamp(42px,5.4vw,80px);line-height:1.02;letter-spacing:-.03
 h2{font-size:clamp(34px,3.7vw,54px);line-height:1.08;letter-spacing:-.03em}
 p{margin-top:24px;text-wrap:pretty}
 .lead{font-size:21px;line-height:1.45;color:var(--soft);max-width:23em}
-.paper{margin-top:28px;font-size:16px;line-height:1.45;color:var(--soft);text-wrap:balance;text-decoration-color:var(--accent);text-underline-offset:4px}
-.paper:hover{color:#fff;text-decoration-color:currentColor}
-article>.mail{max-width:none;font-size:clamp(25px,3.4vw,48px);font-weight:600;letter-spacing:-.03em;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:9px}
-.mail:hover{text-decoration-color:#fff}
+.paper{margin-top:28px;font-size:16px;line-height:1.45;color:var(--soft);text-wrap:balance}
+.paper a,.mail{text-decoration-color:transparent;transition:color .2s,text-decoration-color .2s}
+.paper a{text-underline-offset:4px;padding-right:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%235b9bff' stroke-width='1.6'%3E%3Cpath d='M2 10 10 2M3.5 2H10V8.5'/%3E%3C/svg%3E") no-repeat right 60%/11px}
+.paper a:hover,.paper a:focus-visible,.mail:hover,.mail:focus-visible{color:#fff;text-decoration-color:var(--accent)}
+article>.mail{max-width:none;font-size:clamp(25px,3.4vw,48px);font-weight:600;letter-spacing:-.03em;text-decoration-thickness:2px;text-underline-offset:9px}
 .fine{color:var(--soft);font-size:15px;margin-top:36px}
 @media(max-width:860px){
 .wrap{padding-left:22px;padding-right:22px}
@@ -58,7 +59,7 @@ p{margin-top:14px;font-size:17px;line-height:1.5}
 .lead{font-size:19px}
 .paper{margin-top:16px;font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}nav::after,nav a{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}nav::after,a{transition:none!important}}
 </style>
 </head>
 <body>
@@ -77,32 +78,32 @@ p{margin-top:14px;font-size:17px;line-height:1.5}
   <article id="transformers" data-topic="transformers" data-scene="tokens" data-note="36 tokens over time. They merge into one strand, or two equal ones.">
     <h2>Tokens split into camps, but only equal ones last</h2>
     <p>In a simplified transformer, two opposite groups of tokens can only survive if they are the same size. Otherwise, tokens drift together and the model can no longer tell them apart.</p>
-    <a class="paper" href="https://zenodo.org/records/25428128" target="_blank" rel="noopener">Antipodal clustering in stochastic transformers requires equal groups</a>
+    <p class="paper"><a href="https://zenodo.org/records/25428128" target="_blank" rel="noopener">Antipodal clustering in stochastic transformers requires equal groups</a></p>
   </article>
   <article data-topic="transformers" data-scene="memory" data-note="The smaller the network, the more its weights explode. A sketch, not data.">
     <h2>A memory can only shrink so far</h2>
     <p>A transformer can memorize a lot with few parameters. We prove that far fewer would need absurdly large weights.</p>
-    <a class="paper" href="https://zenodo.org/records/25598574" target="_blank" rel="noopener">Memorization with softmax transformers: polynomial savings in parameters require doubly exponential weights</a>
+    <p class="paper"><a href="https://zenodo.org/records/25598574" target="_blank" rel="noopener">Memorization with softmax transformers: polynomial savings in parameters require doubly exponential weights</a></p>
   </article>
   <article id="optimizers" data-topic="optimizers" data-scene="runs" data-note="160 simulated runs with extreme noise. Almost all of them come down.">
     <h2>Muon can be trusted on a single run</h2>
     <p>Large models are often trained only once, so a good average is not enough. We prove that Muon works on almost every run, even with extreme noise.</p>
-    <a class="paper" href="https://zenodo.org/records/25428089" target="_blank" rel="noopener">High-probability convergence of unclipped normalized momentum and Muon</a>
+    <p class="paper"><a href="https://zenodo.org/records/25428089" target="_blank" rel="noopener">High-probability convergence of unclipped normalized momentum and Muon</a></p>
   </article>
   <article data-topic="optimizers" data-scene="shock" data-note="How far one shock pushes the whole model, simulated. Its total size is always the same. Only the spread changes.">
     <h2>When Adam needs gradient clipping</h2>
     <p>With a fixed number of parameters, a well-tuned Adam is fine without it. Without that limit, rare shocks spread over many parameters can slip through.</p>
-    <a class="paper" href="https://zenodo.org/records/25619168" target="_blank" rel="noopener">Does Adam need gradient clipping under bounded variance? The answer depends on the dimension</a>
+    <p class="paper"><a href="https://zenodo.org/records/25619168" target="_blank" rel="noopener">Does Adam need gradient clipping under bounded variance? The answer depends on the dimension</a></p>
   </article>
   <article id="rl" data-topic="rl" data-scene="react" data-note="Total loss over 67 million rounds, from our simulations.">
     <h2>Learning when the world reacts</h2>
     <p>In markets and games, the other side adapts to you. We show how an earlier method breaks when that happens, and how to fix it.</p>
-    <a class="paper" href="https://zenodo.org/records/25610350" target="_blank" rel="noopener">Learning in unknown Markov decision processes when the costs react to the learner</a>
+    <p class="paper"><a href="https://zenodo.org/records/25610350" target="_blank" rel="noopener">Learning in unknown Markov decision processes when the costs react to the learner</a></p>
   </article>
   <article data-topic="rl" data-scene="cube" data-note="The cube gains dimensions. The ring, our cost, never grows.">
     <h2>More dimensions, no extra cost</h2>
     <p>A learner that sees one number per round was thought to struggle as problems grow. If the losses are fixed in advance, it does not have to. Main results verified in Lean.</p>
-    <a class="paper" href="https://zenodo.org/records/25560353" target="_blank" rel="noopener">Dimension-free regret in unconstrained linear bandits</a>
+    <p class="paper"><a href="https://zenodo.org/records/25560353" target="_blank" rel="noopener">Dimension-free regret in unconstrained linear bandits</a></p>
   </article>
   <article id="contact" data-topic="contact" data-scene="solid" data-note="">
     <a class="mail" href="mailto:eudoxus.labs@gmail.com">eudoxus.labs@gmail.com</a>
