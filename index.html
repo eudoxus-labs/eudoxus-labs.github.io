@@ -24,9 +24,10 @@ header::before{content:"";position:absolute;inset:0 50% -24px 0;background:linea
 header .wrap{position:relative;display:flex;justify-content:space-between;align-items:center;padding-top:32px;padding-bottom:20px}
 .mark{height:27px;margin-right:11px;vertical-align:-6px;fill:none;stroke:#fff;stroke-width:3.4}
 .name{font-size:21px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
-nav a{color:var(--soft);text-decoration:none;margin-left:28px}
+nav{position:relative}
+nav::after{content:"";position:absolute;left:0;bottom:-5px;height:2px;width:var(--w,0);transform:translateX(var(--x,0));opacity:var(--on,0);background:var(--accent);transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+nav a{color:var(--soft);text-decoration:none;margin-left:28px;transition:color .3s}
 nav a:hover,nav a[aria-current]{color:#fff}
-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:8px}
 main{position:relative;z-index:1}
 article{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:110px 0 90px}
 article>*{max-width:min(560px,42vw)}
@@ -57,7 +58,7 @@ p{margin-top:14px;font-size:17px;line-height:1.5}
 .lead{font-size:19px}
 .paper{margin-top:16px;font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}nav::after,nav a{transition:none}}
 </style>
 </head>
 <body>
@@ -362,7 +363,7 @@ function cube(ctx, W, H, ms) {
 // One stage for the whole page. The article in the middle of the window decides what is on it,
 // and two pictures cross-fade while the boundary between their articles passes the middle.
 const scenes = { solid, tokens, memory, runs, shock, react, cube }, begun = new Map();
-const articles = [...document.querySelectorAll("article")], links = [...document.querySelectorAll("nav a")], caption = document.querySelector(".now");
+const articles = [...document.querySelectorAll("article")], nav = document.querySelector("nav"), links = [...nav.children], caption = document.querySelector(".now");
 let current;
 function draw(ms) {
   const W = canvas.clientWidth, H = canvas.clientHeight, wide = innerWidth > 860, scale = Math.min(devicePixelRatio, 2), ctx = canvas.getContext("2d");
@@ -387,9 +388,12 @@ function draw(ms) {
   const text = main.dataset.scene === "solid" ? filled : "";
   if (count.textContent !== text) count.textContent = text;
   caption.style.opacity = Math.max(0, best * 2 - 1);
+  const here = links.find(l => l.hash === "#" + main.dataset.topic);
+  nav.style.setProperty("--on", here ? 1 : 0);
+  if (here) { nav.style.setProperty("--x", here.offsetLeft + "px"); nav.style.setProperty("--w", here.offsetWidth + "px"); }
   if (main === current) return;
   current = main; note.textContent = main.dataset.note;
-  links.forEach(l => l.hash === "#" + main.dataset.topic ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
+  links.forEach(l => l === here ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
 }
 if (still) {
   draw(0); addEventListener("resize", () => draw(0)); addEventListener("scroll", () => draw(0), { passive: true });
