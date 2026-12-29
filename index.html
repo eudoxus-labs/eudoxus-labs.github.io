@@ -148,6 +148,12 @@ const TAU = Math.PI * 2, LEVELS = 4, BEAT = 2600, still = matchMedia("(prefers-r
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (6 * x - 15) + 10);
 const meshes = [{ from: [], to: [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], faces: [[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]] }];
 meshes[0].from = meshes[0].to;
+// Each edge once, marked if it did not exist (as part of a longer edge) one level earlier.
+function edgesOf(faces) {
+  const seen = new Map();
+  faces.forEach((f, n) => f.forEach((a, k) => { const b = f[(k + 1) % 3], key = Math.min(a, b) * 1e5 + Math.max(a, b); seen.set(key, [a, b, (seen.get(key)?.[2] ?? false) || n % 4 === 3]); }));
+  return [...seen.values()];
+}
 for (let l = 1; l <= LEVELS; l++) {
   const old = meshes[l - 1], from = [...old.to], to = [...old.to], faces = [], seen = new Map();
   const middle = (a, b) => {
@@ -159,7 +165,7 @@ for (let l = 1; l <= LEVELS; l++) {
     return seen.get(key);
   };
   for (const [a, b, c] of old.faces) { const x = middle(a, b), y = middle(b, c), z = middle(c, a); faces.push([a, x, z], [x, b, y], [z, y, c], [x, y, z]); }
-  meshes.push({ from, to, faces, fresh: old.to.length });
+  meshes.push({ from, to, faces, fresh: old.to.length, edges: edgesOf(faces) });
 }
 const BLUE = "120,160,255", ICE = "190,214,255", GOLD = "255,205,110", BROWN = "190,118,58";
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
@@ -180,9 +186,9 @@ function spark(ctx, x, y, r, color, alpha = 1) {
 }
 
 function solid(ctx, W, H, ms) {
-  const up = LEVELS * BEAT, rest = 3600, down = up * 0.5, clock = ms % (up + down + 2 * rest);
+  const up = LEVELS * BEAT, rest = 3600, down = up * 0.7, clock = ms % (up + down + 2 * rest);
   const phase = clock < up ? clock / BEAT : clock < up + rest ? LEVELS : clock < up + rest + down ? LEVELS * (1 - (clock - up - rest) / down) : 0;
-  const level = Math.max(1, Math.min(LEVELS, Math.ceil(phase))), local = phase - (level - 1), t = ease(local / 0.8), mesh = meshes[level];
+  const level = Math.max(1, Math.min(LEVELS, Math.ceil(phase))), local = phase - (level - 1), t = ease(local), mesh = meshes[level], depth = level - 1 + t;
   const wide = W > 860, r = wide ? Math.min(W * 0.21, H * 0.345) : Math.min(W * 0.43, H * 0.25);
   const cx = wide ? W * 0.75 : W * 0.5, cy = wide ? H * 0.455 : H * 0.32;
   const turn = ms / 5200, ct = Math.cos(turn), st = Math.sin(turn), tilt = 0.42 + Math.sin(ms / 9000) * 0.12, cp = Math.cos(tilt), sp = Math.sin(tilt);
@@ -196,22 +202,34 @@ function solid(ctx, W, H, ms) {
   for (const l of [-1, -0.5, 0, 0.5, 1]) ring(a => [Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)]);
   ctx.strokeStyle = `rgba(${BROWN},.95)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
   // The crystal inside.
-  const raw = mesh.to.map((q, i) => i < (mesh.fresh || 0) ? q : q.map((c, k) => mesh.from[i][k] + (c - mesh.from[i][k]) * t)), at = raw.map(view);
-  const heat = phase > 0 && phase < LEVELS ? Math.sin(Math.PI * Math.min(1, local)) : 0;
+  // Everything below depends smoothly on t and depth, so a split never shows as a jump.
+  const raw = mesh.to.map((p, i) => i < mesh.fresh ? p : p.map((c, k) => mesh.from[i][k] + (c - mesh.from[i][k]) * t)), at = raw.map(view);
+  const facing = z => ease((z + 0.2) / 0.4), middle = (points, ids, k) => ids.reduce((s, i) => s + points[i][k], 0) / ids.length;
+  const wave = p => Math.pow(0.5 + 0.5 * Math.sin(p[2] * 3.2 + (p[0] + p[1]) * 1.1 - ms / 900), 6);
+  const old = meshes[level - 1], parents = old.faces.map(f => [0, 1, 2].map(k => middle(old.to, f, k)));
   let volume = 0;
-  for (const [i, j, k] of mesh.faces) {
-    const a = raw[i], b = raw[j], c = raw[k], A = at[i], B = at[j], C = at[k];
+  mesh.faces.forEach((f, n) => {
+    const [a, b, c] = f.map(i => raw[i]), [A, B, C] = f.map(i => at[i]), parent = parents[n >> 2];
     volume += Math.abs(a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
-    const depth = (A[2] + B[2] + C[2]) / 3, front = depth > 0, high = (a[2] + b[2] + c[2]) / 3;
-    const wave = Math.pow(0.5 + 0.5 * Math.sin(high * 3.2 + (a[0] + b[1]) * 1.6 - ms / 900), 6);
-    const color = mix(mix("95,135,255", ICE, 0.5 + high / 2), "255,255,255", Math.min(1, heat * 0.7 + wave * 0.5));
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath();
-    if (front) { ctx.fillStyle = `rgba(${color},${0.035 + 0.13 * wave})`; ctx.fill(); }
-    if (level < 4 && front) { ctx.strokeStyle = `rgba(${color},.09)`; ctx.lineWidth = 7; ctx.stroke(); }
-    ctx.strokeStyle = `rgba(${color},${front ? 0.3 + 0.35 * wave + 0.07 * (4 - level) : 0.08})`; ctx.lineWidth = front ? 1.5 - level * 0.17 : 0.7; ctx.stroke();
+    const center = [0, 1, 2].map(k => { const own = (a[k] + b[k] + c[k]) / 3; return parent[k] + (own - parent[k]) * t; });
+    const seen = facing(view(center)[2]);
+    if (seen < 0.02) return;
+    ctx.fillStyle = `rgba(${mix("95,135,255", ICE, 0.5 + center[2] / 2)},${(0.04 + 0.13 * wave(center)) * seen})`;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath(); ctx.fill();
+  });
+  const born = ease(t * 1.6), soft = Math.max(0, 1 - depth / 3.4);
+  for (const [i, j, fresh] of mesh.edges) {
+    // Half of an old edge starts with the look of the whole edge, whose middle is where its new corner began.
+    const whole = mesh.from[Math.max(i, j)], mid = [0, 1, 2].map(k => { const own = (raw[i][k] + raw[j][k]) / 2; return fresh ? own : whole[k] + (own - whole[k]) * t; });
+    const seen = facing(view(mid)[2]), show = fresh ? born : 1;
+    const shine = wave(mid), color = mix(mix("95,135,255", ICE, 0.5 + mid[2] / 2), "255,255,255", 0.6 * shine);
+    glow(ctx, [at[i], at[j]], color, (0.1 + seen * (0.75 - 0.1 * depth + 0.25 * shine)) * show, 0.7 + seen * (1.25 - 0.22 * depth), seen * soft > 0.03 ? 7 * soft : 0);
   }
-  for (let i = 0; i < at.length; i++) if (at[i][2] > 0 && level < 4) spark(ctx, at[i][0], at[i][1], 2.6 - level * 0.5, mesh.fresh && i >= mesh.fresh ? GOLD : BLUE, 0.85);
-  const text = (phase === 0 ? 8 : mesh.faces.length).toLocaleString("en-US") + " flat faces fill " + (100 * volume / (TAU * 2 / 3)).toFixed(1) + "%";
+  for (let i = 0; i < at.length; i++) {
+    const fresh = i >= mesh.fresh, show = facing(at[i][2]) * soft * (fresh ? born : 1);
+    if (show > 0.02) spark(ctx, at[i][0], at[i][1], 2.6 - 0.45 * depth, fresh ? mix(GOLD, BLUE, t) : BLUE, show);
+  }
+  const text = (t < 0.02 ? old : mesh).faces.length.toLocaleString("en-US") + " flat faces fill " + (100 * volume / (TAU * 2 / 3)).toFixed(1) + "%";
   if (count.textContent !== text) count.textContent = text;
 }
 
