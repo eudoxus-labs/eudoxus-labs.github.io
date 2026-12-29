@@ -5,145 +5,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eudoxus Labs | The mathematics of modern AI</title>
 <meta name="description" content="Eudoxus Labs is a research company in New York. We study when AI models learn reliably, when they fail, and why.">
-<meta name="theme-color" content="#0a1544">
+<meta name="theme-color" content="#141517">
 <style>
 @font-face{font-family:Schibsted;src:url(font.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{--ground:#0a1544;--line:#2a3a7d;--soft:#b4c2f2;--gold:#ffd27a}
+:root{--ground:#141517;--soft:#a9adb5;--accent:#5b9bff}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--ground)}
 body{margin:0;background:var(--ground);color:#fff;font:18px/1.55 Schibsted,system-ui,sans-serif}
 h1,h2,h3,p{margin:0}
 a{color:inherit}
-a:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
 .wrap{max-width:1240px;margin:0 auto;padding-left:40px;padding-right:40px}
-.hero{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden}
-canvas{display:block;width:100%}
-#solid{position:absolute;inset:0;height:100%}
-.over{position:relative;height:100%;display:flex;flex-direction:column;padding-top:32px;padding-bottom:36px;pointer-events:none}
-.over a{pointer-events:auto}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 32px}
-.mark{height:27px;margin-right:11px;vertical-align:-6px;fill:none;stroke:#fff;stroke-width:3.4}
-.name{font-size:21px;font-weight:600;letter-spacing:-.01em}
-nav a{color:var(--soft);text-decoration:none;margin-left:28px}
-nav a:first-child{margin-left:0}
-nav a:hover{color:#fff}
-.intro{margin:auto 0}
-h1{font-size:clamp(42px,5.4vw,80px);font-weight:600;line-height:1.02;letter-spacing:-.035em}
-.lead{font-size:21px;line-height:1.45;color:var(--soft);max-width:23em;margin-top:24px}
-.now{text-wrap:balance;position:absolute;left:calc(50% + 25vw);bottom:36px;width:380px;transform:translateX(-50%);text-align:center;font-size:15px;line-height:1.45;color:var(--soft)}
+#stage{position:fixed;inset:0;width:100%;height:100vh;height:100svh}
+.now{position:fixed;left:75%;top:calc(45.5% + min(21vw,34.5vh) + min(40px,4vh));width:380px;margin:0;transform:translateX(-50%);text-align:center;text-wrap:balance;font-size:15px;line-height:1.45;color:var(--soft)}
 .now b{display:block;color:#fff;font-size:18px;font-weight:600;margin-bottom:4px}
-main{padding-top:40px}
-section{border-top:1px solid var(--line);padding:56px 0 96px}
-h2{font-size:clamp(34px,3.8vw,48px);font-weight:600;line-height:1.1;letter-spacing:-.03em}
-.pair{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;column-gap:64px}
-.card{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start;text-decoration:none}
-.pic canvas{aspect-ratio:16/10}
-.pic small{display:block;color:var(--soft);font-size:15px;line-height:1.4}
-h3{font-size:28px;font-weight:600;line-height:1.18;letter-spacing:-.02em;margin-top:26px;text-wrap:balance}
-.card p{margin-top:10px;max-width:33em;color:#dfe5fb;text-wrap:pretty}
-.card span{display:block;margin-top:14px;font-size:15px;line-height:1.4;color:var(--soft);text-wrap:balance;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#5266b4}
-.card:hover span{color:#fff;text-decoration-color:currentColor}
-footer{color:var(--soft);padding-bottom:44px}
-footer .mail{display:inline-block;color:#fff;font-size:clamp(24px,4vw,46px);font-weight:600;letter-spacing:-.03em;text-decoration-color:#5266b4;text-decoration-thickness:2px;text-underline-offset:9px}
-footer .mail:hover{text-decoration-color:#fff}
-footer p{margin-top:40px;font-size:15px}
-.end{border-top:1px solid var(--line);padding-top:64px}
+header{position:fixed;z-index:2;top:0;left:0;right:0}
+header::before{content:"";position:absolute;inset:0 50% -24px 0;background:linear-gradient(var(--ground) 70%,transparent)}
+header .wrap{position:relative;display:flex;justify-content:space-between;align-items:center;padding-top:32px;padding-bottom:20px}
+.mark{height:27px;margin-right:11px;vertical-align:-6px;fill:none;stroke:#fff;stroke-width:3.4}
+.name{font-size:21px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
+nav a{color:var(--soft);text-decoration:none;margin-left:28px}
+nav a:hover,nav a[aria-current]{color:#fff}
+nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:8px}
+main{position:relative;z-index:1}
+article{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:110px 0 90px}
+article>*{max-width:min(560px,42vw)}
+h1,h2{font-weight:600;text-wrap:balance}
+article>h1{font-size:clamp(42px,5.4vw,80px);line-height:1.02;letter-spacing:-.035em;max-width:none}
+h2{font-size:clamp(34px,3.7vw,54px);line-height:1.08;letter-spacing:-.03em}
+p{margin-top:24px;text-wrap:pretty}
+.lead{font-size:21px;line-height:1.45;color:var(--soft);max-width:23em}
+.paper{margin-top:28px;font-size:16px;line-height:1.45;color:var(--soft);text-wrap:balance;text-decoration-color:var(--accent);text-underline-offset:4px}
+.paper:hover{color:#fff;text-decoration-color:currentColor}
+article>.mail{max-width:none;font-size:clamp(25px,3.4vw,48px);font-weight:600;letter-spacing:-.03em;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:9px}
+.mail:hover{text-decoration-color:#fff}
+.fine{color:var(--soft);font-size:15px;margin-top:36px}
 @media(max-width:860px){
 .wrap{padding-left:22px;padding-right:22px}
-.wrap.over{padding-top:28px;padding-bottom:32px}
-.intro{margin:auto 0 0}
-.lead{font-size:19px;margin-top:16px}
-.now{position:static;width:auto;transform:none;text-align:left;margin-top:22px}
-section{padding:44px 0 72px}
-.pair{display:block}
-.card{display:block}
-.card+.card{margin-top:56px}
-header{gap:10px 12px}
+#stage{z-index:2;bottom:auto;height:50vh;height:50svh;background:var(--ground)}
+.now{z-index:2;left:22px;right:22px;top:auto;width:auto;transform:none;bottom:calc(50vh + 6px);bottom:calc(50svh + 6px);font-size:14px;line-height:1.35}
+.now b{font-size:16px;margin-bottom:2px}
+header{z-index:3}
+header::before{content:none}
+header .wrap{padding-top:18px;padding-bottom:0}
 .name{font-size:19px}
-nav{font-size:16px}
-nav a{margin-left:14px}
+nav a:not(:last-child){display:none}
+article{justify-content:flex-start;padding:calc(50vh + 26px) 0 40px;padding:calc(50svh + 26px) 0 40px}
+article>*{max-width:34em}
+h2{font-size:30px}
+p{margin-top:14px;font-size:17px;line-height:1.5}
+.lead{font-size:19px}
+.paper{margin-top:16px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="hero">
-  <canvas id="solid" role="img" aria-label="A crystal with eight faces whose faces keep splitting until it becomes a globe"></canvas>
-  <div class="wrap over">
-    <header><span class="name"><svg class="mark" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 20C2 14 3 3 12 3S22 14 12 20 2 37 12 37 22 26 12 20Z"/></svg>Eudoxus Labs</span><nav><a href="#research">Research</a><a href="#contact">Contact</a></nav></header>
-    <div class="intro">
-        <h1>The mathematics<br>of modern AI</h1>
-        <p class="lead">We study when AI models learn reliably, when they fail, and why.</p>
-    </div>
-    <p class="now"><b id="count"></b>Eudoxus measured curved shapes by filling them with flat ones. Two thousand years later, that idea became calculus.</p>
-  </div>
-</div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<p class="now"><b id="count"></b><span id="note"></span></p>
+<header><div class="wrap">
+  <a class="name" href="#top"><svg class="mark" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 20C2 14 3 3 12 3S22 14 12 20 2 37 12 37 22 26 12 20Z"/></svg>Eudoxus Labs</a>
+  <nav><a href="#transformers">Transformers</a><a href="#optimizers">Optimizers</a><a href="#rl">Reinforcement learning</a><a href="#contact">Contact</a></nav>
+</div></header>
 
-<main id="research">
-  <div class="wrap">
-    <section>
-      <h2>Transformers</h2>
-      <div class="pair">
-      <a class="card" href="https://zenodo.org/records/25428128" target="_blank" rel="noopener">
-        <div class="pic"><canvas data-scene="tokens" role="img" aria-label="36 tokens over time. They merge into one strand, or two equal ones."></canvas><small>36 tokens over time. They merge into one strand, or two equal ones.</small></div>
-        <h3>Tokens split into camps, but only equal ones last</h3>
-        <p>In a simplified transformer, two opposite groups of tokens can only survive if they are the same size. Otherwise, tokens drift together and the model can no longer tell them apart.</p>
-        <span>Antipodal clustering in stochastic transformers requires equal groups</span>
-      </a>
-      <a class="card" href="https://zenodo.org/records/25598574" target="_blank" rel="noopener">
-        <div class="pic"><canvas data-scene="memory" role="img" aria-label="The smaller the network, the more its weights explode."></canvas><small>The smaller the network, the more its weights explode.</small></div>
-        <h3>A memory can only shrink so far</h3>
-        <p>A transformer can memorize a lot with few parameters. We prove that far fewer would need absurdly large weights.</p>
-        <span>Memorization with softmax transformers: polynomial savings in parameters require doubly exponential weights</span>
-      </a>
-      </div>
-    </section>
-    <section>
-      <h2>Optimizers</h2>
-      <div class="pair">
-      <a class="card" href="https://zenodo.org/records/25428089" target="_blank" rel="noopener">
-        <div class="pic"><canvas data-scene="runs" role="img" aria-label="160 simulated runs with extreme noise. All of them come down."></canvas><small>160 simulated runs with extreme noise. All of them come down.</small></div>
-        <h3>Muon can be trusted on a single run</h3>
-        <p>Large models are often trained only once, so a good average is not enough. We prove that Muon works on almost every run, even with extreme noise.</p>
-        <span>High-probability convergence of unclipped normalized momentum and Muon</span>
-      </a>
-      <a class="card" href="https://zenodo.org/records/25619168" target="_blank" rel="noopener">
-        <div class="pic"><canvas data-scene="shock" role="img" aria-label="One big shock fades. Small ones everywhere push the whole model."></canvas><small>One big shock fades. Small ones everywhere push the whole model.</small></div>
-        <h3>When Adam needs gradient clipping</h3>
-        <p>With a fixed number of parameters, a well-tuned Adam is fine without it. Without that limit, rare shocks spread over many parameters can slip through.</p>
-        <span>Does Adam need gradient clipping under bounded variance? The answer depends on the dimension</span>
-      </a>
-      </div>
-    </section>
-    <section>
-      <h2>Reinforcement learning</h2>
-      <div class="pair">
-      <a class="card" href="https://zenodo.org/records/25610350" target="_blank" rel="noopener">
-        <div class="pic"><canvas data-scene="react" role="img" aria-label="Total loss over 67 million rounds, from our simulations."></canvas><small>Total loss over 67 million rounds, from our simulations.</small></div>
-        <h3>Learning when the world reacts</h3>
-        <p>In markets and games, the other side adapts to you. We show how an earlier method breaks when that happens, and how to fix it.</p>
-        <span>Learning in unknown Markov decision processes when the costs react to the learner</span>
-      </a>
-      <a class="card" href="https://zenodo.org/records/25560353" target="_blank" rel="noopener">
-        <div class="pic"><canvas data-scene="cube" role="img" aria-label="The cube gains dimensions. The ring, our cost, never grows."></canvas><small>The cube gains dimensions. The ring, our cost, never grows.</small></div>
-        <h3>More dimensions, no extra cost</h3>
-        <p>A learner that sees one number per round was thought to struggle as problems grow. If the losses are fixed in advance, it does not have to. Main results verified in Lean.</p>
-        <span>Dimension-free regret in unconstrained linear bandits</span>
-      </a>
-      </div>
-    </section>
-  </div>
+<main class="wrap">
+  <article id="top" data-scene="solid" data-note="Eudoxus measured curved shapes by filling them with flat ones. Two thousand years later, that idea became calculus.">
+    <h1>The mathematics<br>of modern AI</h1>
+    <p class="lead">We study when AI models learn reliably, when they fail, and why.</p>
+  </article>
+  <article id="transformers" data-topic="transformers" data-scene="tokens" data-note="36 tokens over time. They merge into one strand, or two equal ones.">
+    <h2>Tokens split into camps, but only equal ones last</h2>
+    <p>In a simplified transformer, two opposite groups of tokens can only survive if they are the same size. Otherwise, tokens drift together and the model can no longer tell them apart.</p>
+    <a class="paper" href="https://zenodo.org/records/25428128" target="_blank" rel="noopener">Antipodal clustering in stochastic transformers requires equal groups</a>
+  </article>
+  <article data-topic="transformers" data-scene="memory" data-note="The smaller the network, the more its weights explode. A sketch, not data.">
+    <h2>A memory can only shrink so far</h2>
+    <p>A transformer can memorize a lot with few parameters. We prove that far fewer would need absurdly large weights.</p>
+    <a class="paper" href="https://zenodo.org/records/25598574" target="_blank" rel="noopener">Memorization with softmax transformers: polynomial savings in parameters require doubly exponential weights</a>
+  </article>
+  <article id="optimizers" data-topic="optimizers" data-scene="runs" data-note="160 simulated runs with extreme noise. Almost all of them come down.">
+    <h2>Muon can be trusted on a single run</h2>
+    <p>Large models are often trained only once, so a good average is not enough. We prove that Muon works on almost every run, even with extreme noise.</p>
+    <a class="paper" href="https://zenodo.org/records/25428089" target="_blank" rel="noopener">High-probability convergence of unclipped normalized momentum and Muon</a>
+  </article>
+  <article data-topic="optimizers" data-scene="shock" data-note="How far one shock pushes the whole model, simulated. Its total size is always the same. Only the spread changes.">
+    <h2>When Adam needs gradient clipping</h2>
+    <p>With a fixed number of parameters, a well-tuned Adam is fine without it. Without that limit, rare shocks spread over many parameters can slip through.</p>
+    <a class="paper" href="https://zenodo.org/records/25619168" target="_blank" rel="noopener">Does Adam need gradient clipping under bounded variance? The answer depends on the dimension</a>
+  </article>
+  <article id="rl" data-topic="rl" data-scene="react" data-note="Total loss over 67 million rounds, from our simulations.">
+    <h2>Learning when the world reacts</h2>
+    <p>In markets and games, the other side adapts to you. We show how an earlier method breaks when that happens, and how to fix it.</p>
+    <a class="paper" href="https://zenodo.org/records/25610350" target="_blank" rel="noopener">Learning in unknown Markov decision processes when the costs react to the learner</a>
+  </article>
+  <article data-topic="rl" data-scene="cube" data-note="The cube gains dimensions. The ring, our cost, never grows.">
+    <h2>More dimensions, no extra cost</h2>
+    <p>A learner that sees one number per round was thought to struggle as problems grow. If the losses are fixed in advance, it does not have to. Main results verified in Lean.</p>
+    <a class="paper" href="https://zenodo.org/records/25560353" target="_blank" rel="noopener">Dimension-free regret in unconstrained linear bandits</a>
+  </article>
+  <article id="contact" data-topic="contact" data-scene="solid" data-note="">
+    <a class="mail" href="mailto:eudoxus.labs@gmail.com">eudoxus.labs@gmail.com</a>
+    <p class="fine">Papers are preprints from December 2026, not yet peer reviewed.<br>Eudoxus Labs Inc., New York.</p>
+  </article>
 </main>
-
-<footer id="contact"><div class="wrap"><div class="end">
-  <a class="mail" href="mailto:eudoxus.labs@gmail.com">eudoxus.labs@gmail.com</a>
-  <p>Papers are preprints from December 2026, not yet peer reviewed. Eudoxus Labs Inc., New York.</p>
-</div></div></footer>
 
 <script>
 // Exhaustion in three dimensions: an octahedron inside a sphere. Every triangle splits into four,
 // and the new corners rise from the middle of the old edges until they touch the sphere.
-const canvas = document.getElementById("solid"), count = document.getElementById("count");
+const canvas = document.getElementById("stage"), count = document.getElementById("count"), note = document.getElementById("note");
 const TAU = Math.PI * 2, LEVELS = 4, BEAT = 2600, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (6 * x - 15) + 10);
 const meshes = [{ from: [], to: [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], faces: [[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]] }];
@@ -167,7 +136,7 @@ for (let l = 1; l <= LEVELS; l++) {
   for (const [a, b, c] of old.faces) { const x = middle(a, b), y = middle(b, c), z = middle(c, a); faces.push([a, x, z], [x, b, y], [z, y, c], [x, y, z]); }
   meshes.push({ from, to, faces, fresh: old.to.length, edges: edgesOf(faces) });
 }
-const BLUE = "120,160,255", ICE = "190,214,255", GOLD = "255,205,110", BROWN = "190,118,58";
+const DIM = "122,127,138", GREY = "165,170,180", WHITE = "240,243,250", ACCENT = "70,140,255";
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
 const mix = (a, b, t) => { const p = a.split(","), q = b.split(","); return p.map((c, i) => Math.round(+c + (q[i] - c) * t)).join(","); };
 // A glowing line: a wide faint stroke under a thin bright one.
@@ -175,7 +144,7 @@ function glow(ctx, points, color, alpha, thin = 1.3, wide = 7) {
   if (points.length < 2) return;
   ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
   for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
-  if (wide) { ctx.strokeStyle = `rgba(${color},${alpha * 0.13})`; ctx.lineWidth = wide; ctx.stroke(); }
+  if (wide) for (const size of wide > 9 ? [1.8, 1.2, 0.75, 0.4] : [1]) { ctx.strokeStyle = `rgba(${color},${alpha * (wide > 9 ? 0.045 : 0.13)})`; ctx.lineWidth = wide * size; ctx.stroke(); }
   ctx.strokeStyle = `rgba(${color},${alpha})`; ctx.lineWidth = thin; ctx.stroke();
 }
 function spark(ctx, x, y, r, color, alpha = 1) {
@@ -185,22 +154,19 @@ function spark(ctx, x, y, r, color, alpha = 1) {
   ctx.fillStyle = `rgba(255,255,255,${alpha})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
 }
 
+let filled = "";
 function solid(ctx, W, H, ms) {
   const up = LEVELS * BEAT, rest = 3600, down = up * 0.7, clock = ms % (up + down + 2 * rest);
   const phase = clock < up ? clock / BEAT : clock < up + rest ? LEVELS : clock < up + rest + down ? LEVELS * (1 - (clock - up - rest) / down) : 0;
   const level = Math.max(1, Math.min(LEVELS, Math.ceil(phase))), local = phase - (level - 1), t = ease(local), mesh = meshes[level], depth = level - 1 + t;
-  const wide = W > 860, r = wide ? Math.min(W * 0.21, H * 0.345) : Math.min(W * 0.43, H * 0.25);
-  const cx = wide ? W * 0.75 : W * 0.5, cy = wide ? H * 0.455 : H * 0.32;
+  const r = H / 2, cx = W / 2, cy = H / 2;
   const turn = ms / 5200, ct = Math.cos(turn), st = Math.sin(turn), tilt = 0.42 + Math.sin(ms / 9000) * 0.12, cp = Math.cos(tilt), sp = Math.sin(tilt);
   const view = p => { const a = p[0] * ct - p[1] * st, b = p[0] * st + p[1] * ct; return [cx + b * r, cy - (p[2] * cp - a * sp) * r, a * cp + p[2] * sp]; };
-  const halo = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.5);
-  halo.addColorStop(0, "rgba(70,110,255,.16)"); halo.addColorStop(0.44, "rgba(70,110,255,.16)"); halo.addColorStop(1, "rgba(70,110,255,0)");
-  ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
   // The sphere being approximated.
-  const ring = f => { for (let i = 0; i < 48; i++) { const p = view(f(i * TAU / 48)), q = view(f((i + 1) * TAU / 48)); glow(ctx, [p, q], BROWN, p[2] > 0 ? 0.6 : 0.22, 1.1, 0); } };
+  const ring = f => { for (let i = 0; i < 48; i++) { const p = view(f(i * TAU / 48)), q = view(f((i + 1) * TAU / 48)); glow(ctx, [p, q], ACCENT, p[2] > 0 ? 0.6 : 0.22, 1.1, 0); } };
   for (let k = 0; k < 6; k++) { const m = k * Math.PI / 6; ring(a => [Math.cos(a) * Math.cos(m), Math.cos(a) * Math.sin(m), Math.sin(a)]); }
   for (const l of [-1, -0.5, 0, 0.5, 1]) ring(a => [Math.cos(l) * Math.cos(a), Math.cos(l) * Math.sin(a), Math.sin(l)]);
-  ctx.strokeStyle = `rgba(${BROWN},.95)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = `rgba(${ACCENT},.95)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
   // The crystal inside.
   // Everything below depends smoothly on t and depth, so a split never shows as a jump.
   const raw = mesh.to.map((p, i) => i < mesh.fresh ? p : p.map((c, k) => mesh.from[i][k] + (c - mesh.from[i][k]) * t)), at = raw.map(view);
@@ -214,7 +180,7 @@ function solid(ctx, W, H, ms) {
     const center = [0, 1, 2].map(k => { const own = (a[k] + b[k] + c[k]) / 3; return parent[k] + (own - parent[k]) * t; });
     const seen = facing(view(center)[2]);
     if (seen < 0.02) return;
-    ctx.fillStyle = `rgba(${mix("95,135,255", ICE, 0.5 + center[2] / 2)},${(0.04 + 0.13 * wave(center)) * seen})`;
+    ctx.fillStyle = `rgba(${mix(DIM, WHITE, 0.5 + center[2] / 2)},${(0.04 + 0.13 * wave(center)) * seen})`;
     ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath(); ctx.fill();
   });
   const born = ease(t * 1.6), soft = Math.max(0, 1 - depth / 3.4);
@@ -222,15 +188,14 @@ function solid(ctx, W, H, ms) {
     // Half of an old edge starts with the look of the whole edge, whose middle is where its new corner began.
     const whole = mesh.from[Math.max(i, j)], mid = [0, 1, 2].map(k => { const own = (raw[i][k] + raw[j][k]) / 2; return fresh ? own : whole[k] + (own - whole[k]) * t; });
     const seen = facing(view(mid)[2]), show = fresh ? born : 1;
-    const shine = wave(mid), color = mix(mix("95,135,255", ICE, 0.5 + mid[2] / 2), "255,255,255", 0.6 * shine);
+    const shine = wave(mid), color = mix(mix(DIM, WHITE, 0.5 + mid[2] / 2), "255,255,255", 0.6 * shine);
     glow(ctx, [at[i], at[j]], color, (0.1 + seen * (0.75 - 0.1 * depth + 0.25 * shine)) * show, 0.7 + seen * (1.25 - 0.22 * depth), seen * soft > 0.03 ? 7 * soft : 0);
   }
   for (let i = 0; i < at.length; i++) {
     const fresh = i >= mesh.fresh, show = facing(at[i][2]) * soft * (fresh ? born : 1);
-    if (show > 0.02) spark(ctx, at[i][0], at[i][1], 2.6 - 0.45 * depth, fresh ? mix(GOLD, BLUE, t) : BLUE, show);
+    if (show > 0.02) spark(ctx, at[i][0], at[i][1], 2.6 - 0.45 * depth, fresh ? mix(ACCENT, GREY, t) : GREY, show);
   }
-  const text = (t < 0.02 ? old : mesh).faces.length.toLocaleString("en-US") + " flat faces fill " + (100 * volume / (TAU * 2 / 3)).toFixed(1) + "%";
-  if (count.textContent !== text) count.textContent = text;
+  filled = (t < 0.02 ? old : mesh).faces.length.toLocaleString("en-US") + " flat faces fill " + (100 * volume / (TAU * 2 / 3)).toFixed(1) + "%";
 }
 
 // Tokens of the simplified transformer in two dimensions, each a unit vector, drawn as strands over
@@ -270,7 +235,7 @@ function tokens(ctx, W, H, ms) {
   if (ms - braidAt > 15000 || ms < braidAt) { braid = strands(); braidAt = ms; }
   const age = ms - braidAt, shown = Math.floor(ease(age / 6500) * 149) + 1, alpha = Math.min(1, (15000 - age) / 900), spin = ms / 4200, r = H * 0.33;
   braid.forEach((strand, i) => {
-    const color = i / 36 < 0.5 ? mix("95,135,255", ICE, i / 18) : mix(ICE, GOLD, (i - 18) / 18);
+    const color = i / 36 < 0.5 ? mix(DIM, WHITE, i / 18) : mix(WHITE, ACCENT, (i - 18) / 18);
     const spots = strand.slice(0, shown).map((a, k) => [W * 0.05 + k / 149 * W * 0.9 + Math.cos(a + spin) * r * 0.16, H * 0.5 + Math.sin(a + spin) * r, Math.cos(a + spin)]);
     for (let k = 0; k < spots.length - 1; k += 10) { const part = spots.slice(k, k + 11); glow(ctx, part, color, alpha * (0.3 + 0.24 * part[0][2]), 1.4, 6); }
   });
@@ -287,7 +252,7 @@ function memory(ctx, W, H, ms) {
       line.push([W * (0.5 + (x - 0.5) * 0.94 * scale), H * (0.9 - back * 0.42 - (h * 0.5 + ripple) * (1 - back * 0.25)), h]);
     }
     const sweep = Math.pow(0.5 + 0.5 * Math.cos(back * TAU - ms / 1500), 8);
-    for (let i = 0; i < COLS; i += 3) { const hot = Math.min(1, line[i][2] * 1.8); glow(ctx, line.slice(i, i + 4), mix(BLUE, GOLD, hot), (0.2 + 0.4 * hot + 0.4 * sweep) * (1 - back * 0.45), 1.3, 5); }
+    for (let i = 0; i < COLS; i += 3) { const hot = Math.min(1, line[i][2] * 1.8); glow(ctx, line.slice(i, i + 4), mix(GREY, ACCENT, hot), (0.2 + 0.4 * hot + 0.4 * sweep) * (1 - back * 0.45), 1.3, 5); }
   }
 }
 
@@ -308,27 +273,42 @@ function runs(ctx, W, H, ms) {
   const age = ms % 11000, shown = Math.floor(ease(age / 6000) * 239) + 1, alpha = Math.min(1, (11000 - age) / 900);
   history.forEach((run, i) => {
     const worst = i >= 156, spots = run.slice(0, shown).map((v, s) => [W * (0.05 + s / 239 * 0.9), H * (0.92 - v * 0.66)]);
-    glow(ctx, spots, worst ? GOLD : mix("95,135,255", ICE, i / 156), alpha * (worst ? 0.9 : 0.2), worst ? 1.7 : 1.1, worst ? 8 : 0);
-    if (worst) spark(ctx, ...spots[spots.length - 1], 1.6, worst ? GOLD : BLUE, alpha);
+    glow(ctx, spots, worst ? ACCENT : mix(DIM, WHITE, i / 156), alpha * (worst ? 0.9 : 0.2), worst ? 1.7 : 1.1, worst ? 8 : 0);
+    if (worst) spark(ctx, ...spots[spots.length - 1], 1.6, worst ? ACCENT : GREY, alpha);
   });
 }
 
-// Schematic: a shock on one parameter is damped, a shock spread over all of them moves everything.
-const jitter = Array.from({ length: 26 * 16 }, () => 0.5 + Math.random() * 0.5);
+// Adam without clipping on |x|^2 / 2, hit once at the minimum by a shock of fixed length B, spread evenly
+// over 1 to B^2 parameters. Recursion and constants of the paper's simulation, T = 10^5, delta = 0.01.
+// By symmetry all hit parameters stay equal. Each curve is the distance of the whole model from the minimum.
+const STEPS = 320, BEFORE = 40, B = Math.sqrt(1e5 / 0.08);
+const pushes = Array.from({ length: 41 }, (_, n) => {
+  const d = Math.pow(B * B, n / 40), q = Math.pow(1e5, -0.5), out = [];
+  let x = 0, m = 0, v = 0.01;
+  for (let s = 0; s < STEPS; s++) {
+    out.push(Math.abs(x) * Math.sqrt(d));
+    const g = x - (s === BEFORE ? B / Math.sqrt(d) : 0);
+    m = 0.9 * m + 0.1 * g; v = (1 - q) * v + q * g * g; x -= q * m / (0.1 + Math.sqrt(v));
+  }
+  return out;
+});
+const furthest = Math.max(...pushes.flat());
 function shock(ctx, W, H, ms) {
-  const age = ms % 9000, one = age < 4000 ? Math.exp(-Math.pow((age - 900) / 430, 2)) : 0, all = age > 4000 ? ease((age - 4000) / 2600) * Math.min(1, (9000 - age) / 800) : 0;
-  const spots = [];
-  for (let b = 0; b < 16; b++) for (let a = 0; a < 26; a++) {
-    const back = b / 15, scale = 1 - back * 0.4, far = Math.hypot(a - 13, (b - 7) * 1.3);
-    const h = one * Math.exp(-far * far / 1.6) * 0.62 + all * (0.17 + 0.12 * jitter[b * 26 + a] + 0.02 * Math.sin(ms / 160 + a * 2 + b)) + 0.012 * Math.sin(a * 0.6 + b * 0.8 + ms / 600);
-    spots.push([W * (0.5 + (a / 25 - 0.5) * 0.92 * scale), H * (0.88 - back * 0.4 - h), h, back]);
-  }
-  for (let b = 15; b >= 0; b--) for (let a = 0; a < 26; a++) {
-    const p = spots[b * 26 + a], hot = Math.min(1, p[2] * 2.6), color = mix(BLUE, GOLD, Math.max(0, hot)), dim = 1 - p[3] * 0.55;
-    if (a < 25) glow(ctx, [p, spots[b * 26 + a + 1]], color, 0.34 * dim, 1, 0);
-    if (b < 15) glow(ctx, [p, spots[(b + 1) * 26 + a]], color, 0.26 * dim, 1, 0);
-    ctx.fillStyle = `rgba(${mix(color, "255,255,255", 0.4)},${0.85 * dim})`; ctx.beginPath(); ctx.arc(p[0], p[1], 1.7 * dim + hot, 0, TAU); ctx.fill();
-  }
+  const age = ms % 9500, shown = Math.floor(ease(age / 4600) * (STEPS - 1)) + 1, alpha = Math.min(1, (9500 - age) / 800), left = W * 0.05;
+  const at = (s, v) => [left + s / (STEPS - 1) * W * 0.9, H * (0.86 - v / furthest * 0.68)];
+  pushes.forEach((push, n) => {
+    const spots = push.slice(0, shown).map((v, s) => at(s, v)), last = n === 40;
+    glow(ctx, spots, last ? ACCENT : mix(DIM, ACCENT, (n / 40) ** 2), alpha * (last ? 1 : 0.5), last ? 2.4 : 1.2, last ? 13 : 0);
+  });
+  const hit = at(BEFORE, 0), flash = Math.max(0, 1 - Math.abs(shown - BEFORE - 6) / 30);
+  glow(ctx, [[hit[0], H * 0.1], hit], WHITE, alpha * (0.15 + 0.85 * flash) * (shown > BEFORE ? 1 : 0), 1.4, 12 * flash);
+  const top = pushes[40].indexOf(furthest), label = (text, s, v, dy, color) => {
+    ctx.save(); ctx.globalAlpha *= alpha * ease((shown - s - 30) / 60); ctx.font = `600 ${Math.max(14, W / 36)}px Schibsted, sans-serif`;
+    ctx.fillStyle = color; const p = at(s, v); ctx.fillText(text, p[0], p[1] + dy); ctx.restore();
+  };
+  label("Spread over a million parameters", top + 14, furthest, 4, "#5b9bff");
+  label("Shock", BEFORE, 0, -H * 0.78, "#ffffff");
+  label("On one parameter", BEFORE + 6, 0, H * 0.075, "#ffffff");
 }
 
 // Average regret from the paper's simulation, on ordinary scales.
@@ -343,12 +323,12 @@ function react(ctx, W, H, ms) {
   const age = ms % 9000, shown = Math.floor(ease(age / 4600) * 120) + 1, alpha = Math.min(1, (9000 - age) / 800);
   const place = c => c.slice(0, shown).map((v, i) => [W * (0.06 + i / 120 * 0.86), H * (0.9 - v * 0.74)]);
   const one = place(lossEarlier), two = place(lossOurs), end = one[one.length - 1], end2 = two[two.length - 1];
-  for (let i = 0; i < one.length; i += 3) glow(ctx, [one[i], two[i]], mix(GOLD, BLUE, 0.15), 0.2 * alpha, 1, 0);
-  glow(ctx, one, GOLD, alpha, 2.4, 13); glow(ctx, two, ICE, alpha, 2.4, 13);
-  spark(ctx, end[0], end[1], 3, GOLD, alpha); spark(ctx, end2[0], end2[1], 3, BLUE, alpha);
-  ctx.globalAlpha = alpha * ease((age - 4200) / 700); ctx.font = `600 ${Math.max(14, W / 31)}px Schibsted, sans-serif`; ctx.textAlign = "right";
-  ctx.fillStyle = "#ffd27a"; ctx.fillText("Earlier method", end[0] - 26, end[1] + 4);
-  ctx.fillStyle = "#d3deff"; ctx.fillText("Ours, 11 times less", end2[0] - 2, end2[1] - 18); ctx.globalAlpha = 1;
+  for (let i = 0; i < one.length; i += 3) glow(ctx, [one[i], two[i]], GREY, 0.2 * alpha, 1, 0);
+  glow(ctx, one, WHITE, alpha, 2.4, 13); glow(ctx, two, ACCENT, alpha, 2.4, 13);
+  spark(ctx, end[0], end[1], 3, GREY, alpha); spark(ctx, end2[0], end2[1], 3, ACCENT, alpha);
+  ctx.save(); ctx.globalAlpha *= alpha * ease((age - 4200) / 700); ctx.font = `600 ${Math.max(14, W / 31)}px Schibsted, sans-serif`; ctx.textAlign = "right";
+  ctx.fillStyle = "#ffffff"; ctx.fillText("Earlier method", end[0] - 26, end[1] + 4);
+  ctx.fillStyle = "#5b9bff"; ctx.fillText("Ours, 11 times less", end2[0] - 2, end2[1] - 18); ctx.restore();
 }
 
 // A cube that grows from two to six dimensions inside a ring of fixed size.
@@ -369,31 +349,48 @@ function cube(ctx, W, H, ms) {
     const other = c | 1 << b, live = Math.min(1, Math.max(0, wave - b));
     if (live < 0.02 || c >> Math.ceil(wave)) continue;
     const depth = (spots[c][2] + spots[other][2]) / 2;
-    glow(ctx, [spots[c], spots[other]], mix("95,135,255", ICE, b / 5), live * (0.34 + 0.4 * depth), 1.3, 6);
+    glow(ctx, [spots[c], spots[other]], mix(DIM, WHITE, b / 5), live * (0.34 + 0.4 * depth), 1.3, 6);
   }
-  for (let c = 0; c < 64; c++) if (!(c >> Math.ceil(wave))) spark(ctx, spots[c][0], spots[c][1], 1.7, BLUE, 0.6 + 0.4 * spots[c][2]);
-  ctx.strokeStyle = `rgba(${GOLD},.16)`; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(cx, cy, R * 1.06, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = `rgba(${GOLD},1)`; ctx.lineWidth = 2.2; ctx.stroke();
+  for (let c = 0; c < 64; c++) if (!(c >> Math.ceil(wave))) spark(ctx, spots[c][0], spots[c][1], 1.7, GREY, 0.6 + 0.4 * spots[c][2]);
+  ctx.strokeStyle = `rgba(${ACCENT},.16)`; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(cx, cy, R * 1.06, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = `rgba(${ACCENT},1)`; ctx.lineWidth = 2.2; ctx.stroke();
 }
 
-const scenes = { tokens, memory, runs, shock, react, cube }, all = [...document.querySelectorAll("canvas")], visible = new Set();
-const begun = new Map();
-function render(c, ms) {
-  const W = c.clientWidth, H = c.clientHeight, scale = Math.min(devicePixelRatio, 2), ctx = c.getContext("2d");
-  if (c.width !== Math.round(W * scale) || c.height !== Math.round(H * scale)) { c.width = Math.round(W * scale); c.height = Math.round(H * scale); }
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);
-  ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "butt"; ctx.lineJoin = "round";
-  (scenes[c.dataset.scene] || solid)(ctx, W, H, ms);
+// One stage for the whole page. The article in the middle of the window decides what is on it,
+// and two pictures cross-fade while the boundary between their articles passes the middle.
+const scenes = { solid, tokens, memory, runs, shock, react, cube }, begun = new Map();
+const articles = [...document.querySelectorAll("article")], links = [...document.querySelectorAll("nav a")], caption = document.querySelector(".now");
+let current;
+function draw(ms) {
+  const W = canvas.clientWidth, H = canvas.clientHeight, wide = innerWidth > 860, scale = Math.min(devicePixelRatio, 2), ctx = canvas.getContext("2d");
+  if (canvas.width !== Math.round(W * scale) || canvas.height !== Math.round(H * scale)) { canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale); }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = "lighter"; ctx.lineJoin = "round";
+  const r = wide ? Math.min(W * 0.21, H * 0.345) : Math.min(W * 0.43, H * 0.275), cx = wide ? W * 0.75 : W * 0.5, cy = wide ? H * 0.455 : H * 0.445;
+  const halo = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.5);
+  halo.addColorStop(0, "rgba(150,165,190,.07)"); halo.addColorStop(0.44, "rgba(150,165,190,.07)"); halo.addColorStop(1, "rgba(150,165,190,0)");
+  ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+  let best = 0, main;
+  for (const a of articles) {
+    const box = a.getBoundingClientRect(), mid = innerHeight / 2, show = ease(0.5 + Math.min(mid - box.top, box.bottom - mid) / (0.4 * innerHeight));
+    if (!show) { begun.delete(a); continue; }
+    if (!begun.has(a)) begun.set(a, ms);
+    if (show > best) { best = show; main = a; }
+    const w = a.dataset.scene === "solid" ? r * 2 : wide ? Math.min(W * 0.47, H * 1.1) : W, h = a.dataset.scene === "solid" ? r * 2 : Math.min(w * 0.85, r * 2);
+    ctx.save(); ctx.globalAlpha = show; ctx.translate(cx - w / 2, cy - h / 2);
+    scenes[a.dataset.scene](ctx, w, h, still ? 6800 : ms - begun.get(a));
+    ctx.restore();
+  }
+  const text = main.dataset.scene === "solid" ? filled : "";
+  if (count.textContent !== text) count.textContent = text;
+  caption.style.opacity = Math.max(0, best * 2 - 1);
+  if (main === current) return;
+  current = main; note.textContent = main.dataset.note;
+  links.forEach(l => l.hash === "#" + main.dataset.topic ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
 }
 if (still) {
-  const frames = () => all.forEach(c => render(c, c === canvas ? 6800 : 7000));
-  frames(); addEventListener("resize", frames);
-} else {
-  const watch = new IntersectionObserver(items => items.forEach(i => { if (i.isIntersecting) { visible.add(i.target); if (!begun.has(i.target)) begun.set(i.target, performance.now()); } else visible.delete(i.target); }), { threshold: 0.15 });
-  all.forEach(c => watch.observe(c));
-  requestAnimationFrame(function loop(ms) { visible.forEach(c => render(c, Math.max(0, ms - begun.get(c)))); requestAnimationFrame(loop); });
-}
+  draw(0); addEventListener("resize", () => draw(0)); addEventListener("scroll", () => draw(0), { passive: true });
+} else requestAnimationFrame(function loop(ms) { draw(ms); requestAnimationFrame(loop); });
 </script>
 </body>
 </html>
