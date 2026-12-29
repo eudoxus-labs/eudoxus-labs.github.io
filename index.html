@@ -115,6 +115,8 @@ p{margin-top:14px;font-size:17px;line-height:1.5}
 const canvas = document.getElementById("stage"), count = document.getElementById("count"), note = document.getElementById("note");
 const TAU = Math.PI * 2, LEVELS = 4, BEAT = 2600, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (6 * x - 15) + 10);
+// Fast at first, then settling: about half of the way after a sixth of the time.
+const burst = x => x >= 1 ? 1 : (1 - 2 ** (-6 * x)) / (1 - 2 ** -6);
 const meshes = [{ from: [], to: [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], faces: [[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]] }];
 meshes[0].from = meshes[0].to;
 // Each edge once, marked if it did not exist (as part of a longer edge) one level earlier.
@@ -157,7 +159,7 @@ function spark(ctx, x, y, r, color, alpha = 1) {
 let filled = "";
 function solid(ctx, W, H, ms) {
   const up = LEVELS * BEAT, rest = 3600, down = up * 0.7, clock = ms % (up + down + 2 * rest);
-  const phase = clock < up ? clock / BEAT : clock < up + rest ? LEVELS : clock < up + rest + down ? LEVELS * (1 - (clock - up - rest) / down) : 0;
+  const phase = clock < up ? LEVELS * burst(clock / up) : clock < up + rest ? LEVELS : clock < up + rest + down ? LEVELS * (1 - (clock - up - rest) / down) : 0;
   const level = Math.max(1, Math.min(LEVELS, Math.ceil(phase))), local = phase - (level - 1), t = ease(local), mesh = meshes[level], depth = level - 1 + t;
   const r = H / 2, cx = W / 2, cy = H / 2;
   const turn = ms / 5200, ct = Math.cos(turn), st = Math.sin(turn), tilt = 0.42 + Math.sin(ms / 9000) * 0.12, cp = Math.cos(tilt), sp = Math.sin(tilt);
@@ -233,7 +235,7 @@ function strands() {
 let braid, braidAt = -1e9;
 function tokens(ctx, W, H, ms) {
   if (ms - braidAt > 15000 || ms < braidAt) { braid = strands(); braidAt = ms; }
-  const age = ms - braidAt, shown = Math.floor(ease(age / 6500) * 149) + 1, alpha = Math.min(1, (15000 - age) / 900), spin = ms / 4200, r = H * 0.33;
+  const age = ms - braidAt, shown = Math.floor(burst(age / 6500) * 149) + 1, alpha = Math.min(1, (15000 - age) / 900), spin = ms / 4200, r = H * 0.33;
   braid.forEach((strand, i) => {
     const color = i / 36 < 0.5 ? mix(DIM, WHITE, i / 18) : mix(WHITE, ACCENT, (i - 18) / 18);
     const spots = strand.slice(0, shown).map((a, k) => [W * 0.05 + k / 149 * W * 0.9 + Math.cos(a + spin) * r * 0.16, H * 0.5 + Math.sin(a + spin) * r, Math.cos(a + spin)]);
@@ -243,11 +245,11 @@ function tokens(ctx, W, H, ms) {
 
 // How large the weights must get when a network is too small, for data sets of growing size (schematic).
 function memory(ctx, W, H, ms) {
-  const ROWS = 30, COLS = 90;
+  const ROWS = 30, COLS = 90, rise = burst(ms / 3000);
   for (let k = ROWS - 1; k >= 0; k--) {
     const back = k / (ROWS - 1), scale = 1 - back * 0.42, edge = 0.34 + 0.34 * back, line = [];
     for (let i = 0; i <= COLS; i++) {
-      const x = i / COLS, need = Math.max(0, 1 - x / edge), h = (Math.exp(Math.exp(need * 1.75) - 1) - 1) / 115;
+      const x = i / COLS, need = Math.max(0, 1 - x / edge), h = rise * (Math.exp(Math.exp(need * 1.75) - 1) - 1) / 115;
       const ripple = 0.012 * Math.sin(x * 16 + back * 9 - ms / 700);
       line.push([W * (0.5 + (x - 0.5) * 0.94 * scale), H * (0.9 - back * 0.42 - (h * 0.5 + ripple) * (1 - back * 0.25)), h]);
     }
@@ -270,7 +272,7 @@ const history = Array.from({ length: 160 }, () => {
   return out;
 }).sort((a, b) => Math.max(...a) - Math.max(...b));
 function runs(ctx, W, H, ms) {
-  const age = ms % 11000, shown = Math.floor(ease(age / 6000) * 239) + 1, alpha = Math.min(1, (11000 - age) / 900);
+  const age = ms % 11000, shown = Math.floor(burst(age / 6000) * 239) + 1, alpha = Math.min(1, (11000 - age) / 900);
   history.forEach((run, i) => {
     const worst = i >= 156, spots = run.slice(0, shown).map((v, s) => [W * (0.05 + s / 239 * 0.9), H * (0.92 - v * 0.66)]);
     glow(ctx, spots, worst ? ACCENT : mix(DIM, WHITE, i / 156), alpha * (worst ? 0.9 : 0.2), worst ? 1.7 : 1.1, worst ? 8 : 0);
@@ -294,7 +296,7 @@ const pushes = Array.from({ length: 41 }, (_, n) => {
 });
 const furthest = Math.max(...pushes.flat());
 function shock(ctx, W, H, ms) {
-  const age = ms % 9500, shown = Math.floor(ease(age / 4600) * (STEPS - 1)) + 1, alpha = Math.min(1, (9500 - age) / 800), left = W * 0.05;
+  const age = ms % 9500, shown = Math.floor(burst(age / 4600) * (STEPS - 1)) + 1, alpha = Math.min(1, (9500 - age) / 800), left = W * 0.05;
   const at = (s, v) => [left + s / (STEPS - 1) * W * 0.9, H * (0.86 - v / furthest * 0.68)];
   pushes.forEach((push, n) => {
     const spots = push.slice(0, shown).map((v, s) => at(s, v)), last = n === 40;
@@ -320,19 +322,20 @@ const curve = values => Array.from({ length: 121 }, (_, i) => {
 });
 const lossEarlier = curve(EARLIER), lossOurs = curve(OURS);
 function react(ctx, W, H, ms) {
-  const age = ms % 9000, shown = Math.floor(ease(age / 4600) * 120) + 1, alpha = Math.min(1, (9000 - age) / 800);
+  const age = ms % 9000, shown = Math.floor(burst(age / 4600) * 120) + 1, alpha = Math.min(1, (9000 - age) / 800);
   const place = c => c.slice(0, shown).map((v, i) => [W * (0.06 + i / 120 * 0.86), H * (0.9 - v * 0.74)]);
   const one = place(lossEarlier), two = place(lossOurs), end = one[one.length - 1], end2 = two[two.length - 1];
   for (let i = 0; i < one.length; i += 3) glow(ctx, [one[i], two[i]], GREY, 0.2 * alpha, 1, 0);
   glow(ctx, one, WHITE, alpha, 2.4, 13); glow(ctx, two, ACCENT, alpha, 2.4, 13);
   spark(ctx, end[0], end[1], 3, GREY, alpha); spark(ctx, end2[0], end2[1], 3, ACCENT, alpha);
-  ctx.save(); ctx.globalAlpha *= alpha * ease((age - 4200) / 700); ctx.font = `600 ${Math.max(14, W / 31)}px Schibsted, sans-serif`; ctx.textAlign = "right";
+  ctx.save(); ctx.globalAlpha *= alpha * ease((age - 2400) / 700); ctx.font = `600 ${Math.max(14, W / 31)}px Schibsted, sans-serif`; ctx.textAlign = "right";
   ctx.fillStyle = "#ffffff"; ctx.fillText("Earlier method", end[0] - 26, end[1] + 4);
   ctx.fillStyle = "#5b9bff"; ctx.fillText("Ours, 11 times less", end2[0] - 2, end2[1] - 18); ctx.restore();
 }
 
 // A cube that grows from two to six dimensions inside a ring of fixed size.
 function cube(ctx, W, H, ms) {
+  ms += 5000; // Skip the slow start, where the cube is still flat.
   const cx = W / 2, cy = H / 2, R = H * 0.41, wave = 2 + 2 * (1 - Math.cos(ms / 4600)), spots = [];
   for (let c = 0; c < 64; c++) {
     const v = [0, 1, 2, 3, 4, 5].map(b => (c >> b & 1 ? 1 : -1) * Math.min(1, Math.max(0, wave - b)));
